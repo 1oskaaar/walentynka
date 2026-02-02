@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background-color: #f6c1d1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    .card {
+        background: white;
+        width: 90%;
+        max-width: 350px;
+        padding: 20px;
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        z-index: 2;
+    }
+
+    h1 {
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
+
+    img {
+        width: 100%;
+        max-width: 220px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+    }
+
+    .buttons {
+        position: relative;
+        height: 120px;
+    }
+
+    button {
+        padding: 10px 22px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    #yes {
+        background-color: #ff5c8a;
+        color: white;
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+    }
+
+    #no {
+        background-color: #ddd;
+        position: absolute;
+        left: 10px;
+        top: 10px;
+    }
+
+    /* ===== EKRAN KOŃCOWY ===== */
+    .final-screen {
+        position: fixed;
+        inset: 0;
+        background-color: #f6c1d1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 5;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.8s ease;
+    }
+
+    .final-screen.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .final-text {
+        font-size: 34px;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        animation: pop 0.8s ease;
+    }
+
+    @keyframes pop {
+        from { transform: scale(0.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 4;
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card" id="card">
+    <h1>Zostaniesz moją walentynką? 💘</h1>
+    <img src="fota.jpeg" alt="Zdjęcie">
+    <div class="buttons">
+        <button id="no">Nie</button>
+        <button id="yes">Tak</button>
+    </div>
+</div>
+
+<div class="final-screen" id="final">
+    <div class="final-text" id="finalText">Wiedziałem 😎❤️</div>
+</div>
+
+<script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const card = document.getElementById("card");
+    const final = document.getElementById("final");
+    const finalText = document.getElementById("finalText");
+
+    function moveNo() {
+        noBtn.style.left = Math.random() * 200 + "px";
+        noBtn.style.top = Math.random() * 80 + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNo);
+    noBtn.addEventListener("touchstart", moveNo);
+
+    // ===== FAJERWERKI =====
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let particles = [];
+
+    function firework(x, y) {
+        for (let i = 0; i < 120; i++) {
+            particles.push({
+                x, y,
+                a: Math.random() * Math.PI * 2,
+                s: Math.random() * 6 + 2,
+                l: 120
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, i) => {
+            p.x += Math.cos(p.a) * p.s;
+            p.y += Math.sin(p.a) * p.s;
+            p.l--;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,92,138,0.85)";
+            ctx.fill();
+            if (p.l <= 0) particles.splice(i, 1);
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ===== TAK =====
+    yesBtn.addEventListener("click", () => {
+        card.style.display = "none";
+        final.classList.add("show");
+
+        const fireInterval = setInterval(() => {
+            firework(
+                Math.random() * canvas.width,
+                Math.random() * canvas.height / 2
+            );
+        }, 500);
+
+        setTimeout(() => {
+            finalText.innerHTML = "Kocham Cię ❤️";
+        }, 3500);
+    });
+</script>
+
+</body>
+</html>
